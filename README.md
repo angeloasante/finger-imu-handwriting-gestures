@@ -249,3 +249,14 @@ from one person.
 Data and models: CC BY 4.0. Code: MIT. The wearer recorded and published these knowingly. The
 recordings are motion readings only; there is no audio, video or location, and the strap's serial
 number has been removed. Not affiliated with Tap Systems or Meta.
+
+## Author
+
+Built by **Angelo Asante**, a software engineer working on AI assistants, speech models for African
+languages and interfaces for smart glasses.
+
+- Portfolio: [angeloasante.com](https://angeloasante.com)
+- GitHub: [github.com/angeloasante](https://github.com/angeloasante)
+- Hugging Face: [huggingface.co/travis-moore](https://huggingface.co/travis-moore)
+
+If you use this, a link back or a note about what you built is appreciated.
