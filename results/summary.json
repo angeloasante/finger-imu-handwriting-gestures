@@ -1,0 +1,28 @@
+{
+ "note": "One wearer, one strap, right hand. Every number is on data the model did not train on. Chance is 4% for letters and 25% for the four gestures.",
+ "letters": {
+  "model": "conv + bidirectional GRU, 21 channels, 2.6 s window at 100 Hz, trained from scratch",
+  "trained_on_1_session": {"top1": 24, "top3": 44, "test": "another session"},
+  "trained_on_2_sessions": {"top1": 49, "top3": 69, "test": "the third session, 3-way rotation over s01-s03"},
+  "trained_on_3_sessions": {"top1": 52, "top3": 74, "test": "the fourth session, 4-way rotation over s01-s04", "per_held_out_session_top1": {"s01": 52, "s02": 59, "s03": 59, "s04": 39}},
+  "whole_hand_sessions": {"s05_trained_on_s01-s04": {"top1": 55, "top3": 81}, "s04_trained_on_s01-s03+s05": {"top1": 55, "top3": 72}},
+  "thumb_sensor_only_2_sessions": {"top1": 23, "top3": 42},
+  "per_letter_top1_3_sessions": {"a": 22, "b": 65, "c": 45, "d": 50, "e": 57, "f": 57, "g": 65, "h": 20, "i": 20, "j": 36, "k": 63, "l": 61, "m": 26, "n": 45, "o": 75, "p": 52, "q": 52, "r": 45, "s": 70, "t": 55, "u": 57, "v": 45, "w": 78, "x": 60, "y": 45, "z": 84},
+  "words_from_letters_simulated": {"letters_alone_spell_the_word": 1, "with_word_guesser_top1": 50, "with_word_guesser_top3": 66, "how": "letters of an unseen session strung into 1,500 common words, 50,000-word list"}
+ },
+ "words": {
+  "model": "conv + 2-layer bidirectional GRU with CTC, natural-speed joined writing (about 1.2 to 1.4 s per letter)",
+  "w01_3_fold_40_train_words": {"real_only": {"letter_errors": 93, "word_top1": 0, "word_top3": 0}, "made_up_only": {"letter_errors": 89, "word_top1": 0, "word_top3": 0}, "made_up_warm_up_then_both": {"letter_errors": 63, "word_top1": 13, "word_top3": 17}},
+  "one_session_reads_the_other_60_train_words": {"letter_errors": 73, "word_top1": 2, "word_top3": 5},
+  "both_sessions_mixed_3_fold_80_train_words": {"letter_errors": 53, "word_top1": 28, "word_top3": 42},
+  "made_up_words": "single-letter recordings sped up and joined end to end", "word_list": "30,000 most common English words (wordfreq)"
+ },
+ "gestures": {
+  "model": "same network as letters, 1.6 s window, classes forward / back / tap / rest",
+  "five_classes_one_session_5_fold": {"all_sensors": 73, "thumb_sensor_only": 76, "per_gesture": {"forward": 85, "back": 85, "tap": 65, "double": 50, "rest": 80}},
+  "g01_reads_g02": {"all_sensors": 86, "thumb_sensor_only": 87}, "g02_reads_g01": {"all_sensors": 82, "thumb_sensor_only": 82},
+  "both_sessions_mixed_5_fold": {"all_sensors": 89, "per_gesture": {"forward": 84, "back": 96, "tap": 93, "rest": 82},
+   "confusion_rows_did_cols_read": {"order": ["forward", "back", "tap", "rest"], "counts": [[38, 1, 2, 4], [0, 43, 2, 0], [0, 1, 42, 2], [3, 0, 5, 37]]}}
+ },
+ "public_data_head_start": {"what": "thumb-sensor branch pre-trained on 18,353 public air-written letters (6DMG + a glove dataset), then trained on our letters", "all_sensors_from_scratch": 39, "all_sensors_with_head_start": 40, "thumb_only_from_scratch": 29, "thumb_only_with_head_start": 22, "conclusion": "no gain"}
+}

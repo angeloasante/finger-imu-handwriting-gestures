@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Strap handwriting</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f6f5f1;--ink:#1c1b19;--mute:#6b6862;--line:#dcd9d1;--card:#fff;--go:#1f6f4a;--warn:#a4571b}
+@media(prefers-color-scheme:dark){:root{--bg:#161614;--ink:#ecebe6;--mute:#9a978f;--line:#33322e;--card:#1f1f1c;--go:#5fc291;--warn:#e0a05c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:28px 20px 60px}h1{font-size:20px;margin:0 0 4px}
+.status{color:var(--mute);font-size:14px;margin-bottom:18px}.status b{color:var(--ink);font-weight:600}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}button{font:inherit;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.primary{background:var(--go);color:#fff;border-color:var(--go)}button:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+#text{font-size:34px;line-height:1.35;min-height:48px;word-break:break-word}#text .w{cursor:default;border-bottom:1px dotted var(--line);margin-right:.3em;position:relative}
+#text .alts{display:block;font-size:12px;color:var(--mute)}#text .alts a{color:var(--mute);margin-right:8px;cursor:pointer;text-decoration:underline}
+#phase{font-size:22px;font-weight:600;min-height:32px}#phase.write{color:var(--go)}#phase.rest{color:var(--mute)}
+#meter{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}#meter i{display:block;height:100%;width:0;background:var(--go)}
+#letters{display:flex;gap:8px;flex-wrap:wrap;min-height:74px}.l{border:1px solid var(--line);border-radius:8px;padding:6px 10px;text-align:center;min-width:52px}
+.l b{display:block;font-size:28px;line-height:1.1}.l span{font-size:12px;color:var(--mute)}
+#guess{font-size:22px;min-height:30px}#guess .o{color:var(--mute);font-size:16px;margin-left:12px}
+ol{margin:6px 0 0 18px;padding:0;color:var(--mute);font-size:14px}
+</style></head><body><main>
+<h1>Strap handwriting</h1>
+<div class="status">Strap: <b id="strap">...</b> · Battery: <b id="batt">-</b> · Model: <span id="model"></span></div>
+<div class="bar"><button class="primary" id="go">Pause</button><button id="undo">Undo last</button><button id="clear">Clear</button></div>
+<div class="card"><div class="label">Now</div><div id="phase">Waiting for the strap</div><div id="meter"><i></i></div></div>
+<div class="card"><div class="label">What the strap feels right now</div><div id="mv" style="font-size:18px">-</div><div id="meter2" style="height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:8px"><i style="display:block;height:100%;width:0;background:var(--warn)"></i></div><div style="font-size:13px;color:var(--mute);margin-top:6px">Still is under 10. Writing is usually 30 to 40. The line marks 10.</div></div>
+<div class="card"><div class="label">Text</div><div id="text"></div></div>
+<div class="card"><div class="label">Current word, letter by letter (top three guesses each)</div><div id="letters"></div>
+<div class="label" style="margin-top:14px">Best word so far</div><div id="guess"></div></div>
+<div class="card"><div class="label">How to use it</div><ol><li>Just start writing a lowercase letter. The moment your hand moves, the next 2.6 seconds are read as one letter.</li><li>One short buzz means the letter was read. Let your hand settle, then write the next one.</li><li>Rest for 2 seconds to finish the word. Two short buzzes confirm it.</li><li>Use your other hand for the trackpad, or press Pause first, so those movements aren't read as letters.</li></ol></div>
+</main><script>
+const $=id=>document.getElementById(id);let writing=false,timer=null;
+const send=(cmd,extra={})=>fetch('/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cmd,...extra})});
+$('go').onclick=()=>send(writing?'stop':'start');$('undo').onclick=()=>send('undo');$('clear').onclick=()=>send('clear');
+function render(s){writing=s.writing;$('strap').textContent=s.strap;$('batt').textContent=s.battery==null?'-':s.battery+'%';$('model').textContent=s.model;
+ $('go').textContent=writing?'Pause':'Resume';$('go').disabled=s.strap!=='connected';
+ if(!writing){$('phase').className='';$('phase').textContent=s.strap==='connected'?'Paused':'Waiting for the strap';}else if(!$('phase').dataset.busy){$('phase').className='rest';$('phase').textContent='Ready: start writing a letter'}
+ const t=$('text');t.replaceChildren();s.text.forEach((w,i)=>{const e=document.createElement('span');e.className='w';e.textContent=w.word;
+  const a=document.createElement('span');a.className='alts';a.append('wrote: '+w.raw+'  ');w.others.forEach(o=>{const l=document.createElement('a');l.textContent=o;l.onclick=()=>send('pick',{i,word:o});a.append(l)});
+  const wrap=document.createElement('span');wrap.style.display='inline-block';wrap.style.marginRight='.35em';wrap.append(e,a);t.append(wrap)});
+ const L=$('letters');L.replaceChildren();s.current.forEach(c=>{const d=document.createElement('div');d.className='l';const b=document.createElement('b');b.textContent=c.top[0][0];
+  const sp=document.createElement('span');sp.textContent=c.top.slice(1).map(x=>x[0]).join(' ');d.append(b,sp);L.append(d)});
+ const g=$('guess');g.replaceChildren();if(s.guesses.length){g.append(s.guesses[0]);const o=document.createElement('span');o.className='o';o.textContent=s.guesses.slice(1).join('  ');g.append(o)}}
+function slot(m){const p=$('phase'),bar=document.querySelector('#meter i');clearInterval(timer);
+ p.dataset.busy=m.phase==='write'?'1':'';if(m.phase==='write'){p.className='write';p.textContent='Reading this letter...';const t0=Date.now();timer=setInterval(()=>{bar.style.width=Math.min(100,(Date.now()-t0)/(m.seconds*10))+'%'},50)}
+ else{p.className='rest';p.textContent=m.phase==='word'?'Word finished':'Ready: start writing a letter';bar.style.width='0'}}
+const es=new EventSource('/events');es.onmessage=e=>{const m=JSON.parse(e.data);if(m.kind==='state')render(m);else if(m.kind==='move'){$('mv').textContent=m.v+(m.v<10?'  (still)':'  (moving)');const b=document.querySelector('#meter2 i');b.style.width=Math.min(100,m.v)+'%';b.style.background=m.v<10?'var(--go)':'var(--warn)'}else if(m.kind==='slot')slot(m);else if(m.kind==='note'&&m.note){$('phase').textContent=m.note==='ignored'?'Small movement ignored':'Didn\'t catch that one, write it again'}};
+es.onerror=()=>{$('strap').textContent='page lost contact with the Mac program'};
+</script></body></html>

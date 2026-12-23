@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Strap gestures</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f6f5f1;--ink:#1c1b19;--mute:#6b6862;--line:#dcd9d1;--card:#fff;--go:#1f6f4a;--warn:#a4571b;--hi:#e4efe8}
+@media(prefers-color-scheme:dark){:root{--bg:#161614;--ink:#ecebe6;--mute:#9a978f;--line:#33322e;--card:#1f1f1c;--go:#5fc291;--warn:#e0a05c;--hi:#24352c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 20px 60px}h1{font-size:20px;margin:0 0 4px}.status{color:var(--mute);font-size:14px;margin-bottom:16px}.status b{color:var(--ink)}
+.bar{display:flex;gap:10px;margin-bottom:16px}button{font:inherit;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}.label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+#last{font-size:54px;font-weight:700;line-height:1.1;min-height:62px}#last.flash{color:var(--go)}#conf{color:var(--mute);font-size:14px;min-height:20px}
+#list{height:330px;overflow:hidden;border:1px solid var(--line);border-radius:8px}#list div{padding:9px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+#list div.sel{background:var(--hi);font-weight:600}#list div.tick::after{content:"\2713";color:var(--go)}
+#counts{display:flex;gap:18px;font-size:15px;margin-top:10px}#log{font-size:14px;margin:0;padding:0;list-style:none}#log li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}#log li.no{color:var(--mute)}
+#m{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:8px}#m i{display:block;height:100%;width:0;background:var(--go)}
+ol{margin:6px 0 0 18px;padding:0;color:var(--mute);font-size:14px}
+</style></head><body><main>
+<h1>Strap gestures</h1><div class="status">Strap: <b id="strap">...</b> · Battery: <b id="batt">-</b> · Model: <span id="model"></span></div>
+<div class="bar"><button id="tog">Pause</button><button id="reset">Reset counts</button></div>
+<div class="grid"><div>
+<div class="card" style="margin-bottom:16px"><div class="label">Last gesture</div><div id="last">-</div><div id="conf"></div><div id="counts"></div></div>
+<div class="card" style="margin-bottom:16px"><div class="label">Thumb movement right now</div><div id="mv">-</div><div id="m"><i></i></div><div style="font-size:13px;color:var(--mute);margin-top:6px">A gesture starts when this passes 60.</div></div>
+<div class="card"><div class="label">Recent readings</div><ul id="log"></ul></div>
+</div><div>
+<div class="card" style="margin-bottom:16px"><div class="label">Try it: forward = down, back = up, tap = tick</div><div id="list"></div></div>
+<div class="card"><div class="label">How to use it</div><ol><li>Loose fist, thumb resting on the side of your index finger.</li><li>Slide the thumb towards the fingertip (forward) or the knuckle (back).</li><li>Tap the thumb on the index once to tick the highlighted row.</li><li>No buzz: watch the big word and the list. Pause briefly between gestures.</li></ol></div>
+</div></div></main><script>
+const $=id=>document.getElementById(id);const items=Array.from({length:40},(_,i)=>'Item '+(i+1));let sel=0;const ticks=new Set();
+function draw(){const L=$('list');L.replaceChildren();const start=Math.max(0,Math.min(items.length-8,sel-3));for(let i=start;i<start+8;i++){const d=document.createElement('div');d.textContent=items[i];if(i===sel)d.classList.add('sel');if(ticks.has(i))d.classList.add('tick');L.append(d)}}
+draw();const send=cmd=>fetch('/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cmd})});$('tog').onclick=()=>send('toggle');$('reset').onclick=()=>send('reset');
+function render(s){$('strap').textContent=s.strap;$('batt').textContent=s.battery==null?'-':s.battery+'%';$('model').textContent=s.model;$('tog').textContent=s.on?'Pause':'Resume';
+ $('counts').textContent=Object.entries(s.counts).filter(([k])=>k!=='rest').map(([k,v])=>k+' '+v).join('   ');
+ const g=$('log');g.replaceChildren();s.log.forEach(e=>{const li=document.createElement('li');if(!e.ok)li.className='no';const a=document.createElement('span');a.textContent=e.name;const b=document.createElement('span');b.textContent=Math.round(e.conf*100)+'% sure · '+e.ms+' ms';li.append(a,b);g.append(li)})}
+function gesture(m){const l=$('last');l.textContent=m.name;l.classList.add('flash');setTimeout(()=>l.classList.remove('flash'),350);$('conf').textContent=Math.round(m.conf*100)+'% sure';
+ if(m.name==='forward')sel=Math.min(items.length-1,sel+1);else if(m.name==='back')sel=Math.max(0,sel-1);else if(m.name==='tap'){ticks.has(sel)?ticks.delete(sel):ticks.add(sel)}draw()}
+const es=new EventSource('/events');es.onmessage=e=>{const m=JSON.parse(e.data);if(m.kind==='state')render(m);else if(m.kind==='gesture')gesture(m);else if(m.kind==='move'){$('mv').textContent=m.v;const b=document.querySelector('#m i');b.style.width=Math.min(100,m.v/2)+'%';b.style.background=m.v>=60?'var(--warn)':'var(--go)'}};
+es.onerror=()=>{$('strap').textContent='page lost contact with the Mac program'};
+</script></body></html>
