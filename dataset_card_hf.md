@@ -241,6 +241,10 @@ mean of the 18 acceleration channels before feeding it in; `scripts/train_letter
 exact steps. The files are 1.8 to 3.3 MB. They are one person's hand on one strap: use them as a starting point and
 train on your own recordings, which takes about ten minutes of recording per session.
 
+The gestures are also published as their own model page, with a version that needs only the thumb's
+motion sensor (the part a smart ring has) and a ready-made loader:
+[travis-moore/thumb-imu-gestures](https://huggingface.co/travis-moore/thumb-imu-gestures).
+
 ## Limits
 
 - One person, one strap, one hand, a table in one room. Nothing here says how it works for anyone
@@ -276,6 +280,7 @@ $RUN live_gestures.py ../models/my_gestures  # then open http://127.0.0.1:8767
 | `train_letters.py` | trains the letter model, testing on one held-out session at a time |
 | `train_words.py` | trains the word model three ways and tests on held-out words (`BY_SESSION=1` to hold out a session) |
 | `train_gestures.py` | one gesture session reads the other, then both mixed |
+| `train_thumb_gestures.py` | trains and tests the four-gesture models on the thumb sensor only and on all channels, and saves both |
 | `save_letters.py`, `save_words.py`, `save_gestures.py` | train on everything given and save a model |
 | `word_guesser.py`, `simulate_words.py` | the word list step, and the simulation of words from letters |
 | `live_gestures.py`, `live_letters.py` | pages on your own machine that read the strap live |
