@@ -194,7 +194,7 @@ datasets are not included here.
 
 The models take the signal at 100 Hz, so halve the 200 Hz parquet signal (`x[::2]`) and remove the
 mean of the 18 acceleration channels before feeding it in; `scripts/train_letters.py` shows the
-exact steps. Each file is about 2 MB. They are one person's hand on one strap: use them as a starting point and
+exact steps. The files are 1.8 to 3.3 MB. They are one person's hand on one strap: use them as a starting point and
 train on your own recordings, which takes about ten minutes of recording per session.
 
 ## Limits
